@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApplicationTracker — Job Application Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 14 14" fill="none">
+              <rect x="2" y="2.5" width="10" height="2" rx="0.5" fill="currentColor" />
+              <rect x="2" y="6" width="6.5" height="2" rx="0.5" fill="currentColor" fill-opacity="0.85" />
+              <rect x="2" y="9.5" width="4" height="2" rx="0.5" fill="#608cff" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">ApplicationTracker</h1>
+            <p class="brand-subtitle">Track roles, stages, and application dates in one place</p>
+          </div>
+        </div>
+        <button id="openAddModalBtn" class="btn btn-primary" type="button">+ Add application</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="stats-grid" aria-label="Application summary">
+        <article class="stat-card">
+          <span class="stat-label">Total applications</span>
+          <strong class="stat-value" id="statTotal">0</strong>
+          <span class="stat-meta">tracked in pipeline</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Under review</span>
+          <strong class="stat-value" id="statReview">0</strong>
+          <span class="stat-meta">active screening</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Interviews</span>
+          <strong class="stat-value" id="statInterview">0</strong>
+          <span class="stat-meta">rounds scheduled</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Offers</span>
+          <strong class="stat-value" id="statOffer">0</strong>
+          <span class="stat-meta">offers received</span>
+        </article>
+      </section>
+
+      <section class="toolbar" aria-label="Search and filter applications">
+        <div class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input id="searchInput" type="search" placeholder="Search by company, role, location, or notes..." aria-label="Search applications" />
+        </div>
+
+        <div class="filter-pills" role="group" aria-label="Filter by status">
+          <button class="pill active" data-status="" type="button">All</button>
+          <button class="pill" data-status="Applied" type="button">Applied</button>
+          <button class="pill" data-status="Under Review" type="button">Under Review</button>
+          <button class="pill" data-status="Interview" type="button">Interview</button>
+          <button class="pill" data-status="Offer" type="button">Offer</button>
+          <button class="pill" data-status="Rejected" type="button">Rejected</button>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Applications list">
+        <div class="panel-header">
+          <h2>Applications</h2>
+          <span class="result-count" id="resultCount">0 entries</span>
+        </div>
+        <div id="applicationsContainer" class="applications-list">
+          <div class="empty-state">Loading applications...</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="applicationModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add application</h2>
+        <button id="closeModalBtn" class="icon-btn" type="button" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="applicationForm" class="modal-form">
+        <input type="hidden" id="editingId" value="" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="companyInput">Company *</label>
+            <input id="companyInput" name="company" type="text" required maxlength="120" placeholder="e.g. Stripe" />
+          </div>
+          <div class="form-group">
+            <label for="roleInput">Role *</label>
+            <input id="roleInput" name="role" type="text" required maxlength="140" placeholder="e.g. Software Engineer" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="statusInput">Status *</label>
+            <select id="statusInput" name="status" required>
+              <option value="Applied">Applied</option>
+              <option value="Under Review">Under Review</option>
+              <option value="Interview">Interview</option>
+              <option value="Offer">Offer</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="appliedDateInput">Applied date *</label>
+            <input id="appliedDateInput" name="appliedDate" type="date" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="locationInput">Location</label>
+          <input id="locationInput" name="location" type="text" maxlength="120" placeholder="e.g. Bengaluru / Remote" />
+        </div>
+
+        <div class="form-group">
+          <label for="notesInput">Notes</label>
+          <textarea id="notesInput" name="notes" rows="3" maxlength="1000" placeholder="Referral contact, job link, or interview notes..."></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button id="cancelModalBtn" class="btn btn-secondary" type="button">Cancel</button>
+          <button id="submitModalBtn" class="btn btn-primary" type="submit">Save application</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
