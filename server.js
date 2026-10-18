@@ -13,6 +13,27 @@ app.use(cors());
 app.use(express.json({ limit: '1mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+let connectPromise = null;
+function ensureDB() {
+  if (mongoose.connection.readyState === 1) return Promise.resolve();
+  if (!connectPromise) {
+    connectPromise = mongoose.connect(MONGODB_URI).catch((err) => {
+      connectPromise = null;
+      throw err;
+    });
+  }
+  return connectPromise;
+}
+
+app.use('/api', async (req, res, next) => {
+  try {
+    await ensureDB();
+    next();
+  } catch (err) {
+    res.status(503).json({ success: false, error: 'Database connection failed' });
+  }
+});
+
 function escapeRegex(value) {
   return String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -118,15 +139,18 @@ app.delete('/api/applications/:id', async (req, res) => {
   }
 });
 
-mongoose
-  .connect(MONGODB_URI)
-  .then(() => {
-    console.log('Connected to MongoDB');
-    app.listen(PORT, () => {
-      console.log(`ApplicationTracker running at http://localhost:${PORT}`);
+if (!process.env.VERCEL) {
+  ensureDB()
+    .then(() => {
+      console.log('Connected to MongoDB');
+      app.listen(PORT, () => {
+        console.log(`ApplicationTracker running at http://localhost:${PORT}`);
+      });
+    })
+    .catch((err) => {
+      console.error('MongoDB connection error:', err);
+      process.exit(1);
     });
-  })
-  .catch((err) => {
-    console.error('MongoDB connection error:', err);
-    process.exit(1);
-  });
+}
+
+module.exports = app;
