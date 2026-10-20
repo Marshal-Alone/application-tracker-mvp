@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "ApplicationTracker",
+  "version": "1.0.0",
+  "description": "Extract job details from LinkedIn, Internshala, Naukri, and Indeed into ApplicationTracker.",
+  "permissions": ["activeTab", "scripting", "storage", "sidePanel"],
+  "host_permissions": [
+    "https://www.linkedin.com/*",
+    "https://internshala.com/*",
+    "https://www.naukri.com/*",
+    "https://*.indeed.com/*",
+    "https://application-tracker-mvp.vercel.app/*",
+    "http://localhost:3001/*"
+  ],
+  "side_panel": {
+    "default_path": "popup.html"
+  },
+  "action": {
+    "default_title": "Open ApplicationTracker Sidebar"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
