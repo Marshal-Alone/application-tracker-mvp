@@ -224,6 +224,22 @@ async function handleDelete(id) {
   }
 }
 
+const extensionModal = document.getElementById('extensionModal');
+const guideVideo = document.getElementById('guideVideo');
+
+function closeExtensionModal() {
+  extensionModal.classList.add('hidden');
+  if (guideVideo && !guideVideo.paused) guideVideo.pause();
+}
+
+document.getElementById('openExtensionModalBtn').addEventListener('click', () => {
+  extensionModal.classList.remove('hidden');
+});
+document.getElementById('closeExtensionModalBtn').addEventListener('click', closeExtensionModal);
+extensionModal.addEventListener('click', (e) => {
+  if (e.target === extensionModal) closeExtensionModal();
+});
+
 document.getElementById('openAddModalBtn').addEventListener('click', () => openModal());
 document.getElementById('closeModalBtn').addEventListener('click', closeModal);
 document.getElementById('cancelModalBtn').addEventListener('click', closeModal);

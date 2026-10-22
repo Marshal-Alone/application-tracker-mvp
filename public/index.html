@@ -29,7 +29,10 @@
             <p class="brand-subtitle">Track roles, stages, and application dates in one place</p>
           </div>
         </div>
-        <button id="openAddModalBtn" class="btn btn-primary" type="button">+ Add application</button>
+        <div class="topbar-actions">
+          <button id="openExtensionModalBtn" class="btn btn-secondary" type="button">Extension</button>
+          <button id="openAddModalBtn" class="btn btn-primary" type="button">+ Add application</button>
+        </div>
       </div>
     </header>
 
@@ -145,6 +148,49 @@
           <button id="submitModalBtn" class="btn btn-primary" type="submit">Save application</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Extension Download & Guide Modal -->
+  <div id="extensionModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="extensionModalTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2 id="extensionModalTitle">Chrome Extension</h2>
+        <button id="closeExtensionModalBtn" class="icon-btn" type="button" aria-label="Close extension guide">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="extension-body">
+        <div class="extension-top">
+          <div>
+            <p class="extension-desc">Capture job details from LinkedIn, Internshala, Naukri, and Indeed in one click.</p>
+          </div>
+          <a class="btn btn-primary" href="/extension.zip" download="application-tracker-extension.zip">
+            Download Extension (.zip)
+          </a>
+        </div>
+
+        <video
+          id="guideVideo"
+          class="guide-video"
+          controls
+          playsinline
+          preload="metadata"
+          poster="/install-guide.jpg"
+          src="/install-guide.mp4"
+        ></video>
+
+        <ol class="guide-steps">
+          <li>Download and unzip <code>application-tracker-extension.zip</code> to a folder.</li>
+          <li>Open <code>chrome://extensions</code> in Google Chrome.</li>
+          <li>Turn on <strong>Developer mode</strong> in the top-right corner.</li>
+          <li>Click <strong>Load unpacked</strong> and select the unzipped folder.</li>
+        </ol>
+      </div>
     </div>
   </div>
 
