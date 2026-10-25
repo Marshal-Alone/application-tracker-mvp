@@ -1,4 +1,7 @@
 (() => {
+  if (window.__appTrackerContentLoaded) return;
+  window.__appTrackerContentLoaded = true;
+
   function firstText(selectors) {
     for (const sel of selectors) {
       const el = document.querySelector(sel);
@@ -8,10 +11,26 @@
     return '';
   }
 
+  function cleanLinkedInUrl(rawUrl) {
+    try {
+      const parsed = new URL(rawUrl);
+      const viewMatch = parsed.pathname.match(/\/jobs\/view\/(\d+)/);
+      if (viewMatch) return `https://www.linkedin.com/jobs/view/${viewMatch[1]}/`;
+      const currentJobId = parsed.searchParams.get('currentJobId');
+      if (currentJobId && /^\d+$/.test(currentJobId)) {
+        return `https://www.linkedin.com/jobs/view/${currentJobId}/`;
+      }
+    } catch {
+      // Keep original URL if parsing fails
+    }
+    return rawUrl;
+  }
+
   function extractLinkedIn() {
     const role = firstText([
       'a[href*="/jobs/view/"]',
       '.job-details-jobs-unified-top-card__job-title h1',
+      '.jobs-unified-top-card__job-title h1',
       '.top-card-layout__title',
       'h1',
     ]);
@@ -19,6 +38,7 @@
     let company = firstText([
       'p > a[href*="/company/"]',
       '.job-details-jobs-unified-top-card__company-name a',
+      '.jobs-unified-top-card__company-name a',
       '.topcard__org-name-link',
     ]);
     if (!company) {
@@ -30,11 +50,11 @@
 
     const location = firstText([
       '.job-details-jobs-unified-top-card__bullet',
-      '.topcard__flavor--bullet',
       '.jobs-unified-top-card__bullet',
+      '.topcard__flavor--bullet',
     ]);
 
-    return { company, role, location };
+    return { company, role, location, url: cleanLinkedInUrl(window.location.href) };
   }
 
   function extractInternshala() {
@@ -49,7 +69,7 @@
     return {
       company: firstText(['.styles_jd-header-comp-name__MvqAI a', '.jd-header-comp-name a', '.comp-name']),
       role: firstText(['h1.styles_jd-header-title__rZwM1', '.jd-header-title', 'h1']),
-      location: firstText(['.styles_jhc__loc___Du2H', '.location a']),
+      location: firstText(['.styles_jhc__loc___Du2H', '.location a', '.locWdth']),
     };
   }
 
@@ -84,14 +104,16 @@
     else if (url.includes('indeed.com')) data = extractIndeed();
     else {
       data.role = firstText(['h1']);
-      data.company = document.title.split(/[-|·]/)[1]?.trim() || '';
+      data.company = document.title.split(/[-|]/)[1]?.trim() || '';
     }
 
     return {
-      ...data,
+      company: data.company || '',
+      role: data.role || '',
+      location: data.location || '',
       appliedDate: new Date().toISOString().split('T')[0],
       status: 'Applied',
-      notes: url,
+      notes: data.url || url,
     };
   }
 

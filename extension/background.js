@@ -1,8 +1,30 @@
 const DEFAULT_API_BASE = 'https://application-tracker-mvp.vercel.app';
 
-if (chrome.sidePanel?.setPanelBehavior) {
-  chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+function configureSidePanel() {
+  if (chrome.sidePanel?.setPanelBehavior) {
+    chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+  }
 }
+
+configureSidePanel();
+
+chrome.runtime.onInstalled.addListener(() => {
+  configureSidePanel();
+});
+
+chrome.runtime.onStartup.addListener(() => {
+  configureSidePanel();
+});
+
+chrome.action?.onClicked?.addListener(async (tab) => {
+  if (chrome.sidePanel?.open && tab?.windowId) {
+    try {
+      await chrome.sidePanel.open({ windowId: tab.windowId });
+    } catch {
+      // Ignore if sidePanel already open or handled by setPanelBehavior
+    }
+  }
+});
 
 chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
   if (request.action !== 'saveApplication') return false;

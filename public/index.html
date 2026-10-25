@@ -3,198 +3,273 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ApplicationTracker — Job Application Workspace</title>
+  <title>ApplicationTracker — Your job search, organized.</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css" />
+  <style>
+    :root {
+      --bg-page: #fafafa;
+      --bg-card: #ffffff;
+      --ink-primary: #171717;
+      --ink-secondary: #525252;
+      --border: rgba(23, 23, 23, 0.12);
+      --accent: #1b4ad6;
+      --radius-md: 14px;
+      --radius-sm: 8px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink-primary);
+      font-weight: 600;
+      font-size: 17px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--ink-primary);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+    }
+
+    .hero {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero h1 {
+      font-size: clamp(36px, 5vw, 56px);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      max-width: 680px;
+    }
+
+    .hero p {
+      margin-top: 16px;
+      font-size: 18px;
+      color: var(--ink-secondary);
+      max-width: 540px;
+    }
+
+    .cta-row {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn {
+      height: 42px;
+      padding: 0 20px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      transition: background-color 150ms var(--ease);
+    }
+
+    .btn-primary {
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover { background: #2c2c2c; }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--ink-primary);
+    }
+
+    .btn-secondary:hover { background: #f4f4f5; }
+
+    .platforms {
+      margin-top: 20px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .video-frame {
+      margin-top: 40px;
+      width: 100%;
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.09);
+      aspect-ratio: 16 / 9;
+    }
+
+    .video-frame video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .playback-toggle {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink-primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+  </style>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand">
-          <div class="brand-mark" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 14 14" fill="none">
-              <rect x="2" y="2.5" width="10" height="2" rx="0.5" fill="currentColor" />
-              <rect x="2" y="6" width="6.5" height="2" rx="0.5" fill="currentColor" fill-opacity="0.85" />
-              <rect x="2" y="9.5" width="4" height="2" rx="0.5" fill="#608cff" />
-            </svg>
-          </div>
-          <div>
-            <h1 class="brand-title">ApplicationTracker</h1>
-            <p class="brand-subtitle">Track roles, stages, and application dates in one place</p>
-          </div>
-        </div>
-        <div class="topbar-actions">
-          <button id="openExtensionModalBtn" class="btn btn-secondary" type="button">Extension</button>
-          <button id="openAddModalBtn" class="btn btn-primary" type="button">+ Add application</button>
-        </div>
-      </div>
-    </header>
+  <header class="nav">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 14 14" fill="none">
+          <rect x="2" y="2.5" width="10" height="2" rx="0.5" fill="#ffffff" />
+          <rect x="2" y="6" width="6.5" height="2" rx="0.5" fill="#ffffff" fill-opacity="0.85" />
+          <rect x="2" y="9.5" width="4" height="2" rx="0.5" fill="#608cff" />
+        </svg>
+      </span>
+      ApplicationTracker
+    </a>
+    <a class="nav-link" href="/dashboard">Open dashboard &rarr;</a>
+  </header>
 
-    <main class="main-content">
-      <section class="stats-grid" aria-label="Application summary">
-        <article class="stat-card">
-          <span class="stat-label">Total applications</span>
-          <strong class="stat-value" id="statTotal">0</strong>
-          <span class="stat-meta">tracked in pipeline</span>
-        </article>
-        <article class="stat-card">
-          <span class="stat-label">Under review</span>
-          <strong class="stat-value" id="statReview">0</strong>
-          <span class="stat-meta">active screening</span>
-        </article>
-        <article class="stat-card">
-          <span class="stat-label">Interviews</span>
-          <strong class="stat-value" id="statInterview">0</strong>
-          <span class="stat-meta">rounds scheduled</span>
-        </article>
-        <article class="stat-card">
-          <span class="stat-label">Offers</span>
-          <strong class="stat-value" id="statOffer">0</strong>
-          <span class="stat-meta">offers received</span>
-        </article>
-      </section>
+  <main class="hero">
+    <h1>Your job search, organized.</h1>
+    <p>Save jobs, track applications, and manage every stage in one place.</p>
 
-      <section class="toolbar" aria-label="Search and filter applications">
-        <div class="search-box">
-          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8"></circle>
-            <path d="m21 21-4.3-4.3"></path>
-          </svg>
-          <input id="searchInput" type="search" placeholder="Search by company, role, location, or notes..." aria-label="Search applications" />
-        </div>
-
-        <div class="filter-pills" role="group" aria-label="Filter by status">
-          <button class="pill active" data-status="" type="button">All</button>
-          <button class="pill" data-status="Applied" type="button">Applied</button>
-          <button class="pill" data-status="Under Review" type="button">Under Review</button>
-          <button class="pill" data-status="Interview" type="button">Interview</button>
-          <button class="pill" data-status="Offer" type="button">Offer</button>
-          <button class="pill" data-status="Rejected" type="button">Rejected</button>
-        </div>
-      </section>
-
-      <section class="panel" aria-label="Applications list">
-        <div class="panel-header">
-          <h2>Applications</h2>
-          <span class="result-count" id="resultCount">0 entries</span>
-        </div>
-        <div id="applicationsContainer" class="applications-list">
-          <div class="empty-state">Loading applications...</div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <div id="applicationModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2 id="modalTitle">Add application</h2>
-        <button id="closeModalBtn" class="icon-btn" type="button" aria-label="Close modal">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-
-      <form id="applicationForm" class="modal-form">
-        <input type="hidden" id="editingId" value="" />
-        <div class="form-row">
-          <div class="form-group">
-            <label for="companyInput">Company *</label>
-            <input id="companyInput" name="company" type="text" required maxlength="120" placeholder="e.g. Stripe" />
-          </div>
-          <div class="form-group">
-            <label for="roleInput">Role *</label>
-            <input id="roleInput" name="role" type="text" required maxlength="140" placeholder="e.g. Software Engineer" />
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="statusInput">Status *</label>
-            <select id="statusInput" name="status" required>
-              <option value="Applied">Applied</option>
-              <option value="Under Review">Under Review</option>
-              <option value="Interview">Interview</option>
-              <option value="Offer">Offer</option>
-              <option value="Rejected">Rejected</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="appliedDateInput">Applied date *</label>
-            <input id="appliedDateInput" name="appliedDate" type="date" required />
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="locationInput">Location</label>
-          <input id="locationInput" name="location" type="text" maxlength="120" placeholder="e.g. Bengaluru / Remote" />
-        </div>
-
-        <div class="form-group">
-          <label for="notesInput">Notes</label>
-          <textarea id="notesInput" name="notes" rows="3" maxlength="1000" placeholder="Referral contact, job link, or interview notes..."></textarea>
-        </div>
-
-        <div class="modal-actions">
-          <button id="cancelModalBtn" class="btn btn-secondary" type="button">Cancel</button>
-          <button id="submitModalBtn" class="btn btn-primary" type="submit">Save application</button>
-        </div>
-      </form>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="/dashboard">Start tracking &rarr;</a>
+      <a class="btn btn-secondary" href="/dashboard#extension">
+        Get Chrome Extension
+      </a>
     </div>
-  </div>
 
-  <!-- Extension Download & Guide Modal -->
-  <div id="extensionModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="extensionModalTitle">
-    <div class="modal-card modal-wide">
-      <div class="modal-header">
-        <h2 id="extensionModalTitle">Chrome Extension</h2>
-        <button id="closeExtensionModalBtn" class="icon-btn" type="button" aria-label="Close extension guide">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
+    <div class="platforms">LinkedIn &middot; Internshala &middot; Naukri &middot; Indeed</div>
 
-      <div class="extension-body">
-        <div class="extension-top">
-          <div>
-            <p class="extension-desc">Capture job details from LinkedIn, Internshala, Naukri, and Indeed in one click.</p>
-          </div>
-          <a class="btn btn-primary" href="/extension.zip" download="application-tracker-extension.zip">
-            Download Extension (.zip)
-          </a>
-        </div>
-
-        <video
-          id="guideVideo"
-          class="guide-video"
-          controls
-          playsinline
-          preload="metadata"
-          poster="/install-guide.jpg"
-          src="/install-guide.mp4"
-        ></video>
-
-        <ol class="guide-steps">
-          <li>Download and unzip <code>application-tracker-extension.zip</code> to a folder.</li>
-          <li>Open <code>chrome://extensions</code> in Google Chrome.</li>
-          <li>Turn on <strong>Developer mode</strong> in the top-right corner.</li>
-          <li>Click <strong>Load unpacked</strong> and select the unzipped folder.</li>
-        </ol>
-      </div>
+    <div class="video-frame">
+      <video
+        id="heroVideo"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        poster="/hero-poster.jpg"
+        src="/hero.mp4"
+      ></video>
+      <button
+        id="toggleHeroVideo"
+        class="playback-toggle"
+        type="button"
+        aria-label="Pause showcase video"
+        aria-pressed="false"
+      >
+        ❚❚
+      </button>
     </div>
-  </div>
+  </main>
 
-  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
+  <script>
+    const video = document.getElementById('heroVideo');
+    const toggleBtn = document.getElementById('toggleHeroVideo');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function syncButton(paused) {
+      toggleBtn.textContent = paused ? '▶' : '❚❚';
+      toggleBtn.setAttribute('aria-label', paused ? 'Play showcase video' : 'Pause showcase video');
+      toggleBtn.setAttribute('aria-pressed', String(paused));
+    }
+
+    if (reducedMotion) {
+      video.removeAttribute('autoplay');
+      video.pause();
+      syncButton(true);
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      if (video.paused) {
+        video.play().then(() => syncButton(false)).catch(() => {});
+      } else {
+        video.pause();
+        syncButton(true);
+      }
+    });
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting && !video.paused) {
+            video.pause();
+            syncButton(true);
+          }
+        });
+      }, { threshold: 0.25 });
+      observer.observe(video);
+    }
+  </script>
 </body>
 </html>

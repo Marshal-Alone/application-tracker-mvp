@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00:00.150 --> 00:00:03.500
+Download the ApplicationTracker extension.
+
+00:00:03.750 --> 00:00:07.900
+Right-click the downloaded ZIP file and select Extract All.
+
+00:00:08.200 --> 00:00:12.600
+In Chrome, open Extensions and select Manage extensions.
+
+00:00:13.000 --> 00:00:15.400
+Turn on Developer mode.
+
+00:00:15.800 --> 00:00:18.200
+Then click Load unpacked.
+
+00:00:18.600 --> 00:00:24.400
+Choose the extracted folder containing the extension files, then click Select Folder.
+
+00:00:24.800 --> 00:00:27.200
+Your extension is installed.
+
+00:00:27.450 --> 00:00:30.450
+Pin it to your toolbar for quick access.
+
+00:00:30.550 --> 00:00:32.400
+You're all set!

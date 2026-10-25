@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Chrome side panel extension to extract and save job postings into ApplicationTracker." />
+  <title>ApplicationTracker Sidebar</title>
+  <style>
+    /* Hallmark · v2.0.0 | theme: application-tracker (existing) | scope: component | signature: full-height job capture side panel */
+    /* critique: keeps existing #fafafa/#171717/#1b4ad6 MVP palette while aligning spacing to 4px grid and full-height sidebar layout */
+    :root {
+      --bg-page: #fafafa;
+      --bg-card: #fcfcfd;
+      --bg-subtle: #f4f4f5;
+      --ink-primary: #171717;
+      --ink-secondary: #525252;
+      --ink-muted: #5c5c5c;
+      --ink-inverse: #fcfcfd;
+      --btn-primary-hover: #2c2c2c;
+      --border: rgba(23, 23, 23, 0.12);
+      --border-strong: rgba(23, 23, 23, 0.2);
+      --accent: #1b4ad6;
+      --accent-bar: #608cff;
+      --ok-bg: #f0fdf4;
+      --ok-ink: #15803d;
+      --ok-border: rgba(21, 128, 61, 0.22);
+      --err-bg: #fef2f2;
+      --err-ink: #b91c1c;
+      --err-border: rgba(185, 28, 28, 0.22);
+      --info-bg: #eff6ff;
+      --info-ink: #1d4ed8;
+      --info-border: rgba(29, 78, 216, 0.2);
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-width: 280px;
+      height: 100vh;
+      min-height: 460px;
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      overflow-x: clip;
+      overflow-y: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .sidebar-shell {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .logo {
+      width: 28px;
+      height: 28px;
+      background: var(--ink-primary);
+      color: var(--ink-inverse);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo-accent {
+      fill: var(--accent-bar);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--ink-primary);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .hint-bar {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .hint-text {
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 4px;
+      border-radius: 4px;
+    }
+
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+
+    .capture-form {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-group {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      font-size: 13px;
+      font-family: inherit;
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      transition: border-color 150ms var(--ease);
+    }
+
+    .form-group textarea {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .status {
+      margin: 0 16px 12px;
+      padding: 8px 12px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      font-size: 12px;
+      line-height: 1.4;
+      display: none;
+      flex-shrink: 0;
+    }
+
+    .status.ok {
+      display: block;
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-ink);
+    }
+
+    .status.err {
+      display: block;
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-ink);
+    }
+
+    .status.info {
+      display: block;
+      background: var(--info-bg);
+      border-color: var(--info-border);
+      color: var(--info-ink);
+    }
+
+    .actions {
+      padding: 12px 16px;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      flex: 1;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 150ms var(--ease), transform 150ms var(--ease);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      flex: 1.35;
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: var(--ink-inverse);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--btn-primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--ink-primary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+
+    .settings-panel {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-card);
+      z-index: 20;
+      display: none;
+      flex-direction: column;
+    }
+
+    .settings-panel.active {
+      display: flex;
+    }
+
+    .settings-body {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .settings-help {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .mono-input {
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    @media (max-width: 350px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .icon-btn,
+      .form-group input,
+      .form-group select,
+      .form-group textarea,
+      .btn {
+        transition: none;
+      }
+
+      .btn:active {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-shell">
+    <header class="header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <rect x="2" y="2.5" width="10" height="2" rx="0.5" fill="currentColor" />
+            <rect x="2" y="6" width="6.5" height="2" rx="0.5" fill="currentColor" fill-opacity="0.85" />
+            <rect class="logo-accent" x="2" y="9.5" width="4" height="2" rx="0.5" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">ApplicationTracker</div>
+          <div id="siteSubtitle" class="brand-sub">Sidebar ready</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="scanHeaderBtn" class="icon-btn" type="button" title="Scan active tab" aria-label="Scan active tab">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+            <path d="M21 3v5h-5" />
+          </svg>
+        </button>
+
+        <button id="openDashboardBtn" class="icon-btn" type="button" title="Open ApplicationTracker dashboard" aria-label="Open ApplicationTracker dashboard">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" y1="14" x2="21" y2="3" />
+          </svg>
+        </button>
+
+        <button id="openSettingsBtn" class="icon-btn" type="button" title="Server settings" aria-label="Server settings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="hint-bar">
+      <span id="hintText" class="hint-text">Open a job posting to scan or enter details below.</span>
+      <button id="clearFormBtn" class="link-btn" type="button">Clear</button>
+    </div>
+
+    <form id="captureForm" class="capture-form">
+      <div class="form-scroll">
+        <div class="form-group">
+          <label for="company">Company *</label>
+          <input id="company" type="text" required maxlength="120" placeholder="e.g. Stripe" />
+        </div>
+
+        <div class="form-group">
+          <label for="role">Role *</label>
+          <input id="role" type="text" required maxlength="140" placeholder="e.g. Software Engineer" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="status">Status</label>
+            <select id="status">
+              <option value="Applied">Applied</option>
+              <option value="Under Review">Under Review</option>
+              <option value="Interview">Interview</option>
+              <option value="Offer">Offer</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="appliedDate">Applied date *</label>
+            <input id="appliedDate" type="date" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="location">Location</label>
+          <input id="location" type="text" maxlength="120" placeholder="Remote / City" />
+        </div>
+
+        <div class="form-group">
+          <label for="notes">Notes / Posting URL</label>
+          <textarea id="notes" rows="3" maxlength="1000" placeholder="Job link, referral contact, or notes"></textarea>
+        </div>
+      </div>
+
+      <div id="statusMsg" class="status" role="status" aria-live="polite"></div>
+
+      <div class="actions">
+        <button id="extractBtn" class="btn btn-secondary" type="button">Scan tab</button>
+        <button id="saveBtn" class="btn btn-primary" type="submit">Save application</button>
+      </div>
+    </form>
+
+    <section id="settingsPanel" class="settings-panel" role="dialog" aria-label="Server settings" aria-hidden="true">
+      <header class="header">
+        <div class="brand-title">Server settings</div>
+        <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="Close settings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="settings-body">
+        <div class="form-group">
+          <label for="apiBaseInput">ApplicationTracker URL</label>
+          <input id="apiBaseInput" class="mono-input" type="url" placeholder="https://application-tracker-mvp.vercel.app" />
+          <p class="settings-help">Use the deployed Vercel URL or switch to http://localhost:3001 for local development.</p>
+        </div>
+
+        <div class="form-row">
+          <button id="useProdUrlBtn" class="btn btn-secondary" type="button">Use Vercel URL</button>
+          <button id="useLocalUrlBtn" class="btn btn-secondary" type="button">Use Localhost</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="saveSettingsBtn" class="btn btn-primary" type="button">Save URL</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="sidebar.js"></script>
+</body>
+</html>

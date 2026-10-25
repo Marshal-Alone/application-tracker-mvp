@@ -235,6 +235,9 @@ function closeExtensionModal() {
 document.getElementById('openExtensionModalBtn').addEventListener('click', () => {
   extensionModal.classList.remove('hidden');
 });
+if (window.location.hash === '#extension') {
+  extensionModal.classList.remove('hidden');
+}
 document.getElementById('closeExtensionModalBtn').addEventListener('click', closeExtensionModal);
 extensionModal.addEventListener('click', (e) => {
   if (e.target === extensionModal) closeExtensionModal();
